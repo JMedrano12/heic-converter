@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tenreiro Law — File Converter</title>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0f2545;
+    --navy-light: #1a3a6b;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #faf8f3;
+    --cream-dark: #f0ece1;
+    --text: #1a1a2e;
+    --text-muted: #6b6b7a;
+    --success: #2d6a4f;
+    --success-bg: #d8f3dc;
+    --error: #a42a2a;
+    --error-bg: #fde8e8;
+    --border: #d8d4c8;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--navy);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 3px solid var(--gold);
+  }
+
+  .logo-mark {
+    width: 40px;
+    height: 40px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--navy);
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  header span {
+    color: var(--gold-light);
+    font-size: 0.8rem;
+    font-weight: 300;
+    display: block;
+    margin-top: 1px;
+  }
+
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .intro {
+    margin-bottom: 2rem;
+  }
+
+  .intro h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+  }
+
+  .intro p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 580px;
+  }
+
+  .steps {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px 6px 8px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .step-num {
+    width: 22px;
+    height: 22px;
+    background: var(--navy);
+    color: white;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .panels { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--cream-dark);
+  }
+
+  .panel-header h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--navy);
+    letter-spacing: 0.2px;
+  }
+
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 100px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .badge.gold {
+    background: #fef6e4;
+    border-color: var(--gold);
+    color: #7a5a1a;
+  }
+
+  .panel-body {
+    padding: 1.25rem;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Drop zone */
+  #drop-zone {
+    flex: 1;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem 1rem;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    gap: 0.75rem;
+  }
+
+  #drop-zone:hover, #drop-zone.dragover {
+    border-color: var(--navy-light);
+    background: #f0f4ff;
+  }
+
+  #drop-zone svg {
+    opacity: 0.4;
+    transition: opacity 0.2s;
+  }
+
+  #drop-zone:hover svg, #drop-zone.dragover svg {
+    opacity: 0.7;
+  }
+
+  .drop-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .drop-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    opacity: 0.7;
+  }
+
+  #file-input { display: none; }
+
+  .btn-browse {
+    margin-top: 0.25rem;
+    padding: 7px 18px;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-browse:hover { background: var(--navy-light); }
+
+  /* File list */
+  .file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .file-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+  }
+
+  .file-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--cream-dark);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.65rem;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .file-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .file-status {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .status-waiting {
+    background: var(--cream-dark);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .status-processing {
+    background: #edf2ff;
+    color: #3b5bdb;
+    border: 1px solid #bac8ff;
+  }
+
+  .status-done {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid #b7e4c7;
+  }
+
+  .status-error {
+    background: var(--error-bg);
+    color: var(--error);
+    border: 1px solid #f5c6c6;
+  }
+
+  /* Convert button */
+  .convert-row {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .btn-convert {
+    flex: 1;
+    padding: 10px 20px;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+  }
+
+  .btn-convert:hover:not(:disabled) { background: var(--navy-light); }
+  .btn-convert:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-clear {
+    padding: 10px 14px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-clear:hover { background: var(--cream-dark); }
+
+  /* Output panel */
+  .output-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .output-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--success-bg);
+    border: 1px solid #b7e4c7;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+  }
+
+  .output-icon {
+    width: 28px;
+    height: 28px;
+    background: #b7e4c7;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.62rem;
+    font-family: 'DM Mono', monospace;
+    font-weight: 600;
+    color: var(--success);
+    border: 1px solid #95d5b2;
+  }
+
+  .output-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+  }
+
+  .btn-dl {
+    padding: 5px 12px;
+    background: var(--success);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+    flex-shrink: 0;
+  }
+
+  .btn-dl:hover { opacity: 0.85; }
+
+  .btn-dl-all {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 10px;
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+  }
+
+  .btn-dl-all:hover { background: var(--gold-light); }
+  .btn-dl-all:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Empty states */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.5rem;
+    padding: 2rem 1rem;
+    opacity: 0.5;
+  }
+
+  .empty-state p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  /* Notice */
+  .notice {
+    margin-top: 2rem;
+    padding: 0.875rem 1.125rem;
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--navy);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .notice svg { flex-shrink: 0; margin-top: 1px; opacity: 0.5; }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    background: white;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">TL</div>
+  <div>
+    <h1>Tenreiro Law — File Converter</h1>
+    <span>Internal tool · Document Processing</span>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <h2>Convert HEIC images to JPG</h2>
+    <p>Drop your client's HEIC files below to convert them to JPG. Everything happens in your browser — no files are uploaded to any server.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div> Drop HEIC files on the left</div>
+    <div class="step"><div class="step-num">2</div> Click "Convert all files"</div>
+    <div class="step"><div class="step-num">3</div> Download JPGs on the right</div>
+  </div>
+
+  <div class="panels">
+
+    <!-- INPUT PANEL -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>📂 Files to convert</h3>
+        <span class="badge" id="input-count">0 files</span>
+      </div>
+      <div class="panel-body">
+
+        <div id="drop-zone">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0f2545" stroke-width="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="drop-label">Drag & drop HEIC files here</p>
+          <p class="drop-sub">or click to browse your computer</p>
+          <button class="btn-browse" onclick="document.getElementById('file-input').click()">Browse files</button>
+          <input type="file" id="file-input" accept=".heic,.HEIC,image/heic,image/heif" multiple>
+        </div>
+
+        <div class="file-list" id="file-list" style="display:none;"></div>
+
+        <div class="convert-row" id="convert-row" style="display:none;">
+          <button class="btn-convert" id="btn-convert" onclick="convertAll()">Convert all files</button>
+          <button class="btn-clear" onclick="clearAll()">Clear</button>
+        </div>
+
+        <div class="progress-wrap" id="progress-wrap" style="display:none;">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- OUTPUT PANEL -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>✅ Ready to download</h3>
+        <span class="badge gold" id="output-count">0 JPGs</span>
+      </div>
+      <div class="panel-body">
+
+        <div class="empty-state" id="empty-output">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <p>Converted JPG files<br>will appear here</p>
+        </div>
+
+        <div class="output-list" id="output-list" style="display:none;"></div>
+
+        <button class="btn-dl-all" id="btn-dl-all" onclick="downloadAll()" disabled>⬇ Download all as ZIP</button>
+
+      </div>
+    </div>
+
+  </div>
+
+  <div class="notice">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <span><strong>Privacy notice:</strong> Your files never leave your computer. Conversion happens entirely in the browser. No data is sent to any server. This tool is safe to use with client documents.</span>
+  </div>
+</main>
+
+<footer>Tenreiro Law LLC · Internal Use Only</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+  const fileListEl = document.getElementById('file-list');
+  const convertRow = document.getElementById('convert-row');
+  const progressWrap = document.getElementById('progress-wrap');
+  const progressBar = document.getElementById('progress-bar');
+  const outputList = document.getElementById('output-list');
+  const emptyOutput = document.getElementById('empty-output');
+  const btnDlAll = document.getElementById('btn-dl-all');
+  const inputCount = document.getElementById('input-count');
+  const outputCount = document.getElementById('output-count');
+
+  let files = [];
+  let converted = [];
+
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    addFiles([...e.dataTransfer.files]);
+  });
+  dropZone.addEventListener('click', (e) => {
+    if (e.target.tagName !== 'BUTTON') fileInput.click();
+  });
+  fileInput.addEventListener('change', () => addFiles([...fileInput.files]));
+
+  function addFiles(newFiles) {
+    const valid = newFiles.filter(f => f.name.toLowerCase().endsWith('.heic') || f.type === 'image/heic' || f.type === 'image/heif');
+    if (valid.length === 0) {
+      alert('Please select HEIC files only (.heic extension).');
+      return;
+    }
+    files = [...files, ...valid];
+    renderFileList();
+    dropZone.style.display = 'none';
+    fileListEl.style.display = 'flex';
+    convertRow.style.display = 'flex';
+    inputCount.textContent = files.length + (files.length === 1 ? ' file' : ' files');
+  }
+
+  function renderFileList() {
+    fileListEl.innerHTML = '';
+    files.forEach((f, i) => {
+      const item = document.createElement('div');
+      item.className = 'file-item';
+      item.id = 'file-item-' + i;
+      item.innerHTML = `
+        <div class="file-icon">HEIC</div>
+        <span class="file-name" title="${f.name}">${f.name}</span>
+        <span class="file-status status-waiting" id="status-${i}">Waiting</span>
+      `;
+      fileListEl.appendChild(item);
+    });
+  }
+
+  function clearAll() {
+    files = [];
+    converted = [];
+    fileListEl.innerHTML = '';
+    fileListEl.style.display = 'none';
+    convertRow.style.display = 'none';
+    progressWrap.style.display = 'none';
+    dropZone.style.display = 'flex';
+    outputList.innerHTML = '';
+    outputList.style.display = 'none';
+    emptyOutput.style.display = 'flex';
+    btnDlAll.disabled = true;
+    inputCount.textContent = '0 files';
+    outputCount.textContent = '0 JPGs';
+    fileInput.value = '';
+    progressBar.style.width = '0%';
+  }
+
+  async function convertAll() {
+    if (files.length === 0) return;
+    const btn = document.getElementById('btn-convert');
+    btn.disabled = true;
+    btn.textContent = 'Converting…';
+    progressWrap.style.display = 'block';
+    converted = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const statusEl = document.getElementById('status-' + i);
+      statusEl.textContent = 'Processing…';
+      statusEl.className = 'file-status status-processing';
+      try {
+        const blob = await heic2any({ blob: files[i], toType: 'image/jpeg', quality: 0.92 });
+        const jpgBlob = Array.isArray(blob) ? blob[0] : blob;
+        const name = files[i].name.replace(/\.heic$/i, '.jpg');
+        converted.push({ blob: jpgBlob, name });
+        addOutputItem(jpgBlob, name);
+        statusEl.textContent = 'Done ✓';
+        statusEl.className = 'file-status status-done';
+      } catch (err) {
+        statusEl.textContent = 'Error';
+        statusEl.className = 'file-status status-error';
+        console.error(err);
+      }
+      progressBar.style.width = Math.round(((i + 1) / files.length) * 100) + '%';
+    }
+
+    btn.textContent = 'Done!';
+    outputCount.textContent = converted.length + (converted.length === 1 ? ' JPG' : ' JPGs');
+    if (converted.length > 0) btnDlAll.disabled = false;
+  }
+
+  function addOutputItem(blob, name) {
+    if (emptyOutput.style.display !== 'none') {
+      emptyOutput.style.display = 'none';
+      outputList.style.display = 'flex';
+    }
+    const url = URL.createObjectURL(blob);
+    const item = document.createElement('div');
+    item.className = 'output-item';
+    item.innerHTML = `
+      <div class="output-icon">JPG</div>
+      <span class="output-name" title="${name}">${name}</span>
+      <a class="btn-dl" href="${url}" download="${name}">Save</a>
+    `;
+    outputList.appendChild(item);
+  }
+
+  async function downloadAll() {
+    if (converted.length === 0) return;
+    btnDlAll.disabled = true;
+    btnDlAll.textContent = 'Preparing ZIP…';
+    try {
+      const zip = new JSZip();
+      converted.forEach(c => zip.file(c.name, c.blob));
+      const content = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(content);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'converted-images.zip';
+      a.click();
+    } catch (err) {
+      alert('Error creating ZIP. Please download files individually.');
+      console.error(err);
+    }
+    btnDlAll.disabled = false;
+    btnDlAll.textContent = '⬇ Download all as ZIP';
+  }
+</script>
+</body>
+</html>
